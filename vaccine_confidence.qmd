@@ -1,0 +1,1944 @@
+---
+title: 'Vaccine confidence around the world, 2015–2024<span class="title-author">Authored by Nassim Ayad, PharmD, MSc Biostatistics</span>'
+pagetitle: "Vaccine confidence around the world, 2015–2024"
+author-meta: "Authored by Nassim Ayad, PharmD, MSc Biostatistics"
+format:
+  dashboard:
+    theme: cosmo
+    orientation: columns
+    scrolling: true
+    embed-resources: false
+    output-file: index.html
+    plotly-connected: false
+    include-in-header:
+      - text: |
+          <style>
+          :root {
+            --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            --bs-body-font-size: 0.98rem;
+            --bs-body-color: #2d3c49;
+          }
+          body { line-height: 1.5; }
+
+          /* Author line: directly under the title, flush left, no indentation */
+          .navbar-brand { line-height: 1.2; }
+          .title-author {
+            display: block;
+            margin: 0.1rem 0 0 0;
+            padding: 0;
+            text-indent: 0;
+            font-size: 0.74rem;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            opacity: 0.85;
+          }
+
+          /* Cards */
+          .card {
+            border: 1px solid #e3ebef;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(29, 58, 73, 0.055);
+          }
+          .card-header {
+            background: #f7fafb;
+            color: #173f52;
+            font-size: 1.02rem;
+            font-weight: 650;
+            padding: 0.65rem 1rem;
+          }
+          .card-body { padding: 0.8rem 1rem; min-width: 0; max-width: 100%; }
+
+          /* Caption: a small window directly under each figure / table, as tall as its text.
+             (In a column layout the caption is its own card: strip the card chrome and let
+             the .fig-note box be the window; never touch the tabset card itself, which
+             contains .nav.) */
+          .card:has(.fig-note):not(:has(.nav)) {
+            border: 0;
+            box-shadow: none;
+            background: transparent;
+            min-height: 0 !important;
+            height: auto !important;
+            flex: 0 0 auto !important;
+          }
+          .card:has(.fig-note):not(:has(.nav)) > .card-body {
+            padding: 0 !important;
+            min-height: 0 !important;
+            flex: 0 0 auto !important;
+            overflow: visible;
+          }
+          .fig-note {
+            width: fit-content;
+            max-width: 100%;
+            margin: 0;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #3f5565;
+            background: #f7fafb;
+            border: 1px solid #e3ebef;
+            border-left: 3px solid #79b4c6;
+            border-radius: 8px;
+          }
+          .fig-note p { margin: 0; }
+
+          /* "Key insights" tab */
+          .insights-note {
+            padding: 0.9rem 1.1rem;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #3d5262;
+            background: #f7fafb;
+            border: 1px solid #e3ebef;
+            border-radius: 10px;
+          }
+          .insights-note p { margin: 0; }
+          .insights-note .lead-in p {
+            margin: 0 0 0.35rem 0;
+            font-size: 1.02rem;
+            font-weight: 650;
+            color: #173f52;
+          }
+          .insights-note ul { margin: 0 0 0.75rem 0; padding-left: 1.15rem; }
+          .insights-note li { margin-bottom: 0.3rem; }
+          .insights-note .source-line {
+            padding-top: 0.6rem;
+            border-top: 1px solid #dfe8ed;
+            font-size: 0.88rem;
+            color: #4b6272;
+          }
+          .insights-note a { color: #176b87; font-weight: 600; }
+
+          /* Sub-tabs inside each page */
+          .nav-tabs .nav-link, .nav-pills .nav-link { font-weight: 600; }
+
+          /* ITables: works with both DataTables 1.x and 2.x class names */
+          .dataTables_wrapper, .dt-container {
+            max-width: 100%;
+            color: #344955;
+            font-size: 0.9rem;
+          }
+          .dataTables_wrapper .dataTables_filter input,
+          .dt-container .dt-search input {
+            border: 1px solid #cbd8de;
+            border-radius: 7px;
+            padding: 0.25rem 0.5rem;
+            background: #fff;
+          }
+          table.dataTable { width: 100% !important; }
+          table.dataTable thead th {
+            background: #edf4f6;
+            color: #23485a;
+            font-weight: 700;
+            border-bottom: 1px solid #d5e1e6 !important;
+          }
+
+          /* Native menu that replaces Plotly's dropdown on the relationships page */
+          .pair-select-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 0 0 0.6rem 0;
+          }
+          .pair-select-bar label { margin: 0; font-weight: 650; color: #173f52; }
+          .pair-select {
+            min-width: 24rem;
+            max-width: 100%;
+            padding: 0.45rem 2.2rem 0.45rem 0.8rem;
+            font-size: 1rem;
+            color: #263746;
+            background-color: #fff;
+            border: 1px solid #aab6bf;
+            border-radius: 8px;
+          }
+          .pair-select:focus { outline: 2px solid #79b4c6; outline-offset: 1px; }
+
+          /* Checkbox above a chart (PCA: spread overlapping points) */
+          .plot-toggle-bar { margin: 0 0 0.5rem 0; }
+          .plot-toggle-bar label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+            font-weight: 600;
+            color: #173f52;
+            cursor: pointer;
+          }
+          .plot-toggle-bar input { width: 1.05rem; height: 1.05rem; accent-color: #176b87; }
+
+          /* Plotly */
+          .plotly-graph-div, .js-plotly-plot {
+            width: 100% !important;
+            max-width: 100%;
+            min-width: 0;
+          }
+
+          @media (max-width: 700px) {
+            .card-body { padding: 0.6rem; }
+            .dataTables_wrapper, .dt-container { font-size: 0.82rem; }
+          }
+          </style>
+      - text: |
+          <script>
+          (function () {
+            /* Plotly is either a global (window.Plotly) or an AMD module called 'plotly',
+               depending on how Quarto embeds it: support both. */
+            function getPlotly() {
+              if (window.Plotly) return window.Plotly;
+              var r = window.requirejs || window.require;
+              if (r && typeof r.defined === 'function' && r.defined('plotly')) {
+                try { return r('plotly'); } catch (e) {}
+              }
+              return null;
+            }
+            function withPlotly(cb) {
+              var P = getPlotly();
+              if (P) { cb(P); return; }
+              var r = window.requirejs || window.require;
+              if (typeof r === 'function') { try { r(['plotly'], cb); } catch (e) {} }
+            }
+
+            /* 1) Charts on tabs that are hidden at load time: re-fit them when they appear */
+            function refit(gd) {
+              if (gd.offsetParent === null) return;   // still hidden: nothing to fit yet
+              withPlotly(function (P) {
+                try {
+                  var p = P.Plots.resize(gd);
+                  if (p && p.catch) p.catch(function () {});
+                } catch (e) {}
+              });
+            }
+            function watchSize() {
+              if (!('ResizeObserver' in window)) return;
+              document.querySelectorAll('.plotly-graph-div').forEach(function (gd) {
+                if (gd.__sizeWatched) return;
+                gd.__sizeWatched = true;
+                new ResizeObserver(function () {
+                  var w = gd.clientWidth;
+                  if (w > 0 && gd.__lastWidth !== w) {
+                    gd.__lastWidth = w;
+                    setTimeout(function () { refit(gd); }, 60);
+                  }
+                }).observe(gd);
+              });
+            }
+
+            /* 2) Pair selector: a native <select> (sized by the browser, so the text always
+                  fits) replaces Plotly's dropdown, whose box can be too narrow. */
+            function enhanceExplorer(gd) {
+              var cfg = gd.layout && gd.layout.meta && gd.layout.meta.explorer;
+              if (!cfg || gd.__pairSelect) return;
+              withPlotly(function (P) {
+                if (gd.__pairSelect) return;
+                gd.__pairSelect = true;
+                var bar = document.createElement('div');
+                bar.className = 'pair-select-bar';
+                var label = document.createElement('label');
+                label.textContent = 'Compare (y vs x):';
+                var sel = document.createElement('select');
+                sel.className = 'pair-select';
+                sel.setAttribute('aria-label', 'Pair of indicators to display');
+                cfg.labels.forEach(function (text, i) {
+                  var o = document.createElement('option');
+                  o.value = String(i);
+                  o.textContent = text;
+                  sel.appendChild(o);
+                });
+                sel.value = String(cfg.active);
+                sel.addEventListener('change', function () {
+                  var a = cfg.args[parseInt(sel.value, 10)];
+                  P.update(gd, a[0], a[1]);
+                });
+                bar.appendChild(label);
+                bar.appendChild(sel);
+                gd.parentNode.insertBefore(bar, gd);
+                P.relayout(gd, { updatemenus: [], 'margin.t': 50 });
+              });
+            }
+
+            /* 3) On/off checkbox above a chart, described by layout.meta.toggle:
+                  {label, checked, on: [restyle, relayout], off: [restyle, relayout]} */
+            function enhanceToggle(gd) {
+              var cfg = gd.layout && gd.layout.meta && gd.layout.meta.toggle;
+              if (!cfg || gd.__toggle) return;
+              withPlotly(function (P) {
+                if (gd.__toggle) return;
+                gd.__toggle = true;
+                var bar = document.createElement('div');
+                bar.className = 'plot-toggle-bar';
+                var label = document.createElement('label');
+                var box = document.createElement('input');
+                box.type = 'checkbox';
+                box.checked = !!cfg.checked;
+                var text = document.createElement('span');
+                text.textContent = cfg.label;
+                label.appendChild(box);
+                label.appendChild(text);
+                bar.appendChild(label);
+                box.addEventListener('change', function () {
+                  var a = box.checked ? cfg.on : cfg.off;
+                  P.update(gd, a[0], a[1]);
+                });
+                gd.parentNode.insertBefore(bar, gd);
+              });
+            }
+
+            function scan() {
+              watchSize();
+              document.querySelectorAll('.js-plotly-plot').forEach(function (gd) {
+                enhanceExplorer(gd);
+                enhanceToggle(gd);
+              });
+            }
+            document.addEventListener('shown.bs.tab', function () {
+              setTimeout(function () {
+                /* DataTables (header/column widths) and Plotly both re-fit on a resize */
+                window.dispatchEvent(new Event('resize'));
+                document.querySelectorAll('.plotly-graph-div').forEach(refit);
+                scan();
+              }, 80);
+            });
+            window.addEventListener('load', function () {
+              var tries = 0;
+              var timer = setInterval(function () {
+                scan();
+                if (++tries > 40) clearInterval(timer);
+              }, 500);
+            });
+          })();
+          </script>
+execute:
+  echo: false
+  warning: false
+  error: false
+---
+
+```{python}
+#| include: false
+# -----------------------------------------------------------------------------
+# Setup: configuration, helpers and figure builders.
+# This cell has no visible output (include: false), so it creates no empty card
+# or empty tab in the dashboard.
+# -----------------------------------------------------------------------------
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+from IPython.display import Markdown
+from itables import init_notebook_mode, show as show_table
+
+DATA_DIR = Path(".")  # keep the four CSV files beside this .qmd when rendering
+
+# One entry per indicator: CSV file, full label (maps/trends), short label (relationship charts)
+INDICATORS = {
+    "belief": {
+        "file": "vacc_belief.csv",
+        "label": "Compatibility with religious beliefs",
+        "short": "Religious compatibility",
+    },
+    "effective": {
+        "file": "vacc_eff.csv",
+        "label": "Perceived vaccine effectiveness",
+        "short": "Effectiveness",
+    },
+    "important": {
+        "file": "vacc_imp_child.csv",
+        "label": "Importance of vaccines for children",
+        "short": "Importance for children",
+    },
+    "safe": {
+        "file": "vacc_safe.csv",
+        "label": "Perceived vaccine safety",
+        "short": "Safety",
+    },
+}
+
+# --- Theme --------------------------------------------------------------------
+PLOT_FONT = "Segoe UI, system-ui, -apple-system, Arial, sans-serif"
+INK = "#263746"
+GRID = "#E6EBEF"
+AXIS_LINE = "#AAB6BF"
+BLUE = "#176B87"
+ACCENT = "#C8553D"  # linear-fit line in the pair explorer
+NO_DATA = "#CDD3D8"  # grey used on the maps for countries without data
+DISTANCE_SCALE = ["#D3E7EE", "#6DB0C6", "#176B87", "#0A3A4E"]  # PCA: typical -> atypical
+MAP_SCALE = ["#F1F7F9", "#C3DCE5", "#79B4C6", "#2F8CA9", "#12607A", "#0A3A4E"]
+DIVERGING = [[0.0, "#B5523B"], [0.5, "#F4F7F8"], [1.0, "#176B87"]]
+
+PLOT_CONFIG = {
+    "displaylogo": False,
+    "responsive": True,
+    "scrollZoom": False,  # the page scrolls, so the mouse wheel must not zoom charts
+    "modeBarButtonsToRemove": ["lasso2d", "select2d"],
+}
+
+
+# --- Generic helpers ------------------------------------------------------------
+def style_figure(fig, height=440, margins=None):
+    """One consistent theme with larger, readable fonts."""
+    base_margins = {"l": 72, "r": 40, "t": 30, "b": 70}
+    if margins:
+        base_margins.update(margins)
+
+    fig.update_layout(
+        template="plotly_white",
+        height=height,
+        autosize=True,
+        font={"family": PLOT_FONT, "size": 14, "color": INK},
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        margin=base_margins,
+        hoverlabel={"font": {"family": PLOT_FONT, "size": 13}},
+    )
+    axis_style = dict(
+        showline=True,
+        linecolor=AXIS_LINE,
+        gridcolor=GRID,
+        zeroline=False,
+        ticks="outside",
+        tickfont={"size": 12},
+        title_font={"size": 14},
+        title_standoff=12,
+        automargin=True,
+    )
+    fig.update_xaxes(**axis_style)
+    fig.update_yaxes(**axis_style)
+    return fig
+
+
+def empty_figure(message, height=440):
+    """Readable placeholder when a valid chart cannot be produced."""
+    fig = go.Figure()
+    fig.add_annotation(
+        text=message,
+        x=0.5,
+        y=0.5,
+        xref="paper",
+        yref="paper",
+        showarrow=False,
+        font={"size": 15, "color": "#647987"},
+    )
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(visible=False)
+    return style_figure(fig, height=height)
+
+
+def padded_range(values, pad=4.0, floor=0.0, ceil=100.0):
+    """Axis range around the data (clamped to 0-100 %) so trends are visible."""
+    lo, hi = float(np.min(values)), float(np.max(values))
+    span = max(hi - lo, 10.0)
+    margin = max(pad, span * 0.06)
+    return [max(floor, lo - margin), min(ceil, hi + margin)]
+
+
+# Two-sided 95 % critical values of Student's t, df = 1..30 (SciPy is not required)
+_T975 = [
+    12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+    2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+    2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042,
+]
+
+
+def t_critical(df):
+    """t value for a two-sided 95 % interval; the formula is accurate to ~0.001 for df > 30."""
+    df = int(df)
+    if df < 1:
+        return np.nan
+    if df <= len(_T975):
+        return _T975[df - 1]
+    return 1.96 + 2.4 / df + 3.0 / df**2
+
+
+def mean_ci(values):
+    """Mean and 95 % confidence interval (t distribution), clamped to 0-100 %."""
+    v = np.asarray(values, dtype=float)
+    v = v[np.isfinite(v)]
+    if v.size == 0:
+        return np.nan, np.nan, np.nan
+    mean = float(v.mean())
+    if v.size < 2:
+        return mean, np.nan, np.nan
+    half = t_critical(v.size - 1) * float(v.std(ddof=1)) / np.sqrt(v.size)
+    return mean, max(0.0, mean - half), min(100.0, mean + half)
+
+
+def colorbar_spec(x, length=0.7):
+    """Colourbar layout WITHOUT a built-in title (see add_colorbar_title)."""
+    return {
+        "x": x,
+        "xanchor": "left",
+        "y": 0.5,
+        "yanchor": "middle",
+        "len": length,
+        "thickness": 18,
+        "tickfont": {"size": 13},
+        "outlinewidth": 0,
+    }
+
+
+def add_colorbar_title(fig, text, x, length=0.7):
+    """Draw the legend title just above the colourbar, left-aligned with the bar.
+
+    Plotly's own colourbar title can collide with the bar and its top tick label;
+    a separate annotation sits clear of both.
+    """
+    fig.add_annotation(
+        text=text,
+        xref="paper",
+        yref="paper",
+        x=x,
+        y=0.5 + length / 2,
+        xanchor="left",
+        yanchor="bottom",
+        xshift=10,  # same inner padding as the colourbar (xpad = 10)
+        yshift=14,  # clears the top tick label
+        showarrow=False,
+        font={"size": 14, "color": INK},
+    )
+
+
+def add_axis_labels(fig, x_text, y_text):
+    """Axis labels as fixed annotations (never lost to automatic margins).
+
+    Needs margins of about l = 100 px and b = 100 px.
+    """
+    fig.add_annotation(
+        text=x_text,
+        xref="paper",
+        yref="paper",
+        x=0.5,
+        y=0.0,
+        xanchor="center",
+        yanchor="top",
+        yshift=-48,
+        showarrow=False,
+        font={"size": 15, "color": INK},
+    )
+    fig.add_annotation(
+        text=y_text,
+        xref="paper",
+        yref="paper",
+        x=0.0,
+        y=0.5,
+        xanchor="center",
+        yanchor="middle",
+        xshift=-70,
+        textangle=-90,
+        showarrow=False,
+        font={"size": 15, "color": INK},
+    )
+
+
+_ITABLES_READY = False
+
+
+def render_interactive_table(table, scroll_y="340px"):
+    """Searchable, sortable ITables table (offline, no CDN, no row limit)."""
+    global _ITABLES_READY
+    if table.empty:
+        print("No valid observations are available.")
+        return
+    if not _ITABLES_READY:
+        # Embeds the DataTables library once, in the first table card.
+        init_notebook_mode(all_interactive=False, connected=False)
+        _ITABLES_READY = True
+
+    show_table(
+        table,
+        classes="display compact stripe hover nowrap",
+        paging=False,       # one scroll area instead of scroll + pages
+        searching=True,
+        ordering=True,
+        info=True,
+        scrollX=True,
+        scrollY=scroll_y,
+        scrollCollapse=True,
+        maxBytes=0,         # never down-sample the table
+    )
+
+
+# --- Data loading -----------------------------------------------------------------
+def load_indicator_file(file_name):
+    """Load one Gapminder CSV (wide) and return unique country-year observations (long)."""
+    path = DATA_DIR / file_name
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Cannot find '{path}'. Place the CSV beside this .qmd file, "
+            "or change DATA_DIR in the first Python cell."
+        )
+
+    wide = pd.read_csv(path)
+    missing = {"geo", "name"}.difference(wide.columns)
+    if missing:
+        raise ValueError(
+            f"'{file_name}' is missing required column(s): {', '.join(sorted(missing))}."
+        )
+
+    year_columns = []
+    for column in wide.columns:
+        if column in {"geo", "name"}:
+            continue
+        year = pd.to_numeric(str(column).strip(), errors="coerce")
+        if pd.notna(year) and float(year).is_integer():
+            year_columns.append(column)
+
+    if not year_columns:
+        raise ValueError(
+            f"No survey-year columns were found in '{file_name}' "
+            "(columns should be named 2015, 2016, ...)."
+        )
+
+    long = wide.melt(
+        id_vars=["geo", "name"],
+        value_vars=year_columns,
+        var_name="year",
+        value_name="share",
+    )
+    long["year"] = pd.to_numeric(long["year"], errors="coerce")
+    long["share"] = pd.to_numeric(long["share"], errors="coerce")
+    long = long.dropna(subset=["geo", "name", "year", "share"]).copy()
+    long["geo"] = long["geo"].astype(str).str.strip().str.upper()
+    long["name"] = long["name"].astype(str).str.strip()
+    long["year"] = long["year"].astype(int)
+    long = long.loc[long["geo"].ne("") & long["name"].ne("")]
+
+    # Resolve duplicate country-year records once, for every view
+    return (
+        long.groupby(["geo", "year"], as_index=False)
+        .agg(name=("name", "first"), share=("share", "mean"))
+        .sort_values(["year", "name"])
+        .reset_index(drop=True)
+    )
+
+
+# --- PCA of countries ---------------------------------------------------------------
+def _and_join(items):
+    items = list(items)
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def build_pca(comparison):
+    """PCA of COUNTRIES on the four standardised indicators.
+
+    Each country is one observation: its indicators are averaged over the survey years in
+    which all four were measured (so repeated surveys of a country are not counted as
+    independent observations). Variables are z-scored (correlation-matrix PCA), then
+    decomposed by SVD, so no extra library is needed. Returns None when PCA is not possible.
+    """
+    keys = list(INDICATORS)
+    countries = (
+        comparison.groupby("geo")
+        .agg(name=("name", "first"), years=("year", "nunique"), **{k: (k, "mean") for k in keys})
+        .reset_index()
+    )
+    if len(countries) < 5:
+        return None
+
+    X = countries[keys].to_numpy(dtype=float)
+    spread = X.std(axis=0, ddof=1)
+    if not np.all(spread > 0):
+        return None
+    Z = (X - X.mean(axis=0)) / spread
+
+    U, S, Vt = np.linalg.svd(Z, full_matrices=False)
+    loadings = Vt.T.copy()   # rows = indicators, columns = components
+    scores = U * S           # rows = countries
+    # Sign convention: the largest loading of every component is positive
+    for j in range(loadings.shape[1]):
+        if loadings[np.argmax(np.abs(loadings[:, j])), j] < 0:
+            loadings[:, j] *= -1
+            scores[:, j] *= -1
+
+    eigenvalues = S**2 / (len(Z) - 1)
+    return {
+        "countries": countries,
+        "keys": keys,
+        "Z": Z,
+        "scores": scores,
+        "loadings": loadings,
+        "ratio": eigenvalues / eigenvalues.sum(),
+        "dist": np.sqrt((Z**2).sum(axis=1)),  # distance from the average country, 4-D
+    }
+
+
+def describe_component(loading, keys):
+    """One phrase describing which indicators drive a principal component."""
+    short = {k: INDICATORS[k]["short"] for k in keys}
+    positive = [short[k] for k, v in zip(keys, loading) if v >= 0.3]
+    negative = [short[k] for k, v in zip(keys, loading) if v <= -0.3]
+    if len(positive) == len(keys):
+        return "is a general level axis: all four indicators load in the same direction"
+    if positive and negative:
+        return f"contrasts {_and_join(positive)} (+) with {_and_join(negative)} (\u2212)"
+    if positive:
+        return f"is driven mainly by {_and_join(positive)}"
+    if negative:
+        return f"is driven mainly by {_and_join(negative)} (negative direction)"
+    return "has no dominant indicator"
+
+
+# Reference plot area (px) used to lay out the PCA labels. The chart itself is responsive;
+# this is a typical desktop card (a little conservative, so labels stay clear on wider screens).
+PCA_PLOT_W, PCA_PLOT_H = 900, 470
+ARROW_COLORS = {
+    "belief": "#D55E00",
+    "effective": "#8E3B9E",
+    "important": "#B58105",
+    "safe": "#1B8A5A",
+}
+
+
+def spread_points(points, min_dist, iterations=120, seed=11):
+    """Push apart points closer than `min_dist` pixels; every other point stays where it is."""
+    pts = np.asarray(points, dtype=float).copy()
+    rng = np.random.default_rng(seed)
+    pts += rng.normal(0.0, 1e-3, pts.shape)  # identical points need a direction to separate
+    for _ in range(iterations):
+        diff = pts[:, None, :] - pts[None, :, :]
+        dist = np.sqrt((diff**2).sum(axis=2))
+        np.fill_diagonal(dist, np.inf)
+        overlap = np.clip(min_dist - dist, 0.0, None)
+        if overlap.max() < 0.25:
+            break
+        push = diff / dist[..., None] * (overlap[..., None] / 2.0)
+        pts += 0.9 * push.sum(axis=1)
+    return pts
+
+
+def place_labels(items, obstacles, bounds, pad=2.0):
+    """Greedy label placement in pixel space (y points down).
+
+    items: dicts with 'anchor' (x, y), 'w', 'h' and 'prefer' (direction in radians, y up).
+    obstacles: (m, 4) boxes (x0, y0, x1, y1) that labels must keep clear of.
+    Candidate positions are tried on growing rings around the anchor, nearest-to-preferred
+    direction first; the first position that overlaps nothing wins. Returns one (dx, dy) per
+    item: the offset of the label-box centre from its anchor.
+    """
+    obstacles = np.asarray(obstacles, dtype=float).reshape(-1, 4)
+    placed = np.zeros((0, 4))
+    x_min, y_min, x_max, y_max = bounds
+
+    def overlap_area(box, others):
+        if len(others) == 0:
+            return 0.0
+        width = np.minimum(box[2], others[:, 2]) - np.maximum(box[0], others[:, 0])
+        height = np.minimum(box[3], others[:, 3]) - np.maximum(box[1], others[:, 1])
+        return float(np.sum(np.clip(width, 0, None) * np.clip(height, 0, None)))
+
+    base = np.deg2rad(np.arange(0.0, 360.0, 22.5))
+    offsets = []
+    for item in items:
+        ax, ay = item["anchor"]
+        w, h = item["w"], item["h"]
+        prefer = item.get("prefer", np.pi / 4)
+        gap = np.abs((base - prefer + np.pi) % (2 * np.pi) - np.pi)
+        angles = base[np.argsort(gap, kind="stable")]
+
+        best = None
+        for ring in (10.0, 24.0, 42.0, 64.0, 90.0, 120.0):
+            for angle in angles:
+                cx = ax + np.cos(angle) * (ring + w / 2)
+                cy = ay - np.sin(angle) * (ring + h / 2)
+                box = (cx - w / 2 - pad, cy - h / 2 - pad, cx + w / 2 + pad, cy + h / 2 + pad)
+                out_x = max(0.0, x_min - box[0]) + max(0.0, box[2] - x_max)
+                out_y = max(0.0, y_min - box[1]) + max(0.0, box[3] - y_max)
+                cost = (
+                    6.0 * overlap_area(box, placed)
+                    + 3.0 * overlap_area(box, obstacles)
+                    + 10.0 * (out_x * (box[3] - box[1]) + out_y * (box[2] - box[0]))
+                )
+                if best is None or cost < best[0]:
+                    best = (cost, cx, cy, box)
+                if cost < 1.0:
+                    break
+            if best[0] < 1.0:
+                break
+        _, cx, cy, box = best
+        placed = np.vstack([placed, box])
+        offsets.append((cx - ax, cy - ay))
+    return offsets
+
+
+def pca_layout(pca):
+    """Everything needed to draw the PCA map without overlaps.
+
+    Works in pixels on a reference plot area (equal scale on both axes): (1) points that
+    would overlap are nudged apart, minimally and deterministically; (2) the indicator
+    labels and the labels of the most atypical countries are placed where they touch no
+    marker, no arrow and no other label.
+    """
+    keys = pca["keys"]
+    short = {k: INDICATORS[k]["short"] for k in keys}
+    scores, loadings, dist = pca["scores"], pca["loadings"], pca["dist"]
+    names = pca["countries"]["name"].to_numpy()
+    pc1, pc2 = scores[:, 0], scores[:, 1]
+
+    scale = 0.7 * np.abs(scores[:, :2]).max() / np.abs(loadings[:, :2]).max()
+    tips = loadings[:, :2] * scale
+
+    def padded(values):
+        low, high = float(np.min(values)), float(np.max(values))
+        pad = 0.15 * ((high - low) or 1.0)
+        return [low - pad, high + pad]
+
+    x_range = padded(np.r_[pc1, tips[:, 0], 0.0])
+    y_range = padded(np.r_[pc2, tips[:, 1], 0.0])
+
+    width, height = PCA_PLOT_W, PCA_PLOT_H
+    px_per_unit = min(width / (x_range[1] - x_range[0]), height / (y_range[1] - y_range[0]))
+    x_mid, y_mid = sum(x_range) / 2, sum(y_range) / 2
+
+    def to_px(x, y):
+        return np.column_stack(
+            [width / 2 + px_per_unit * (np.asarray(x) - x_mid),
+             height / 2 - px_per_unit * (np.asarray(y) - y_mid)]
+        )
+
+    def to_data(points):
+        return np.column_stack(
+            [(points[:, 0] - width / 2) / px_per_unit + x_mid,
+             y_mid - (points[:, 1] - height / 2) / px_per_unit]
+        )
+
+    true_px = to_px(pc1, pc2)
+    spread_px = spread_points(true_px, min_dist=14.0)
+    shift_px = np.sqrt(((spread_px - true_px) ** 2).sum(axis=1))
+
+    # obstacles: every marker (+ a margin) and the arrows (sampled along their length)
+    half = 7.5
+    obstacles = [np.column_stack([spread_px - half, spread_px + half])]
+    origin_px = to_px([0.0], [0.0])[0]
+    tip_px = to_px(tips[:, 0], tips[:, 1])
+    for tip in tip_px:
+        steps = max(int(np.hypot(*(tip - origin_px)) / 7), 2)
+        samples = origin_px + np.linspace(0, 1, steps)[:, None] * (tip - origin_px)
+        obstacles.append(np.column_stack([samples - 2.5, samples + 2.5]))
+
+    items = []
+    for k, tip, (tx, ty) in zip(keys, tip_px, tips):   # arrow labels first
+        items.append(
+            {
+                "anchor": (float(tip[0]), float(tip[1])),
+                "w": 7.6 * len(short[k]) + 12,
+                "h": 22.0,
+                "prefer": float(np.arctan2(ty, tx)),
+            }
+        )
+    top = np.argsort(dist)[::-1][: min(8, max(len(dist) // 4, 1))]
+    for i in top:                                       # then the most atypical countries
+        items.append(
+            {
+                "anchor": (float(spread_px[i, 0]), float(spread_px[i, 1])),
+                "w": 6.4 * len(names[i]) + 12,
+                "h": 20.0,
+                "prefer": float(np.arctan2(pc2[i], pc1[i])) if (pc1[i] or pc2[i]) else np.pi / 4,
+            }
+        )
+    offsets = place_labels(items, np.vstack(obstacles), (4.0, 4.0, width - 4.0, height - 4.0))
+
+    return {
+        "x_range": x_range,
+        "y_range": y_range,
+        "tips": tips,
+        "true": np.column_stack([pc1, pc2]),
+        "spread": to_data(spread_px),
+        "moved": int((shift_px > 0.5).sum()),
+        "max_shift": float(shift_px.max()) / px_per_unit,
+        "px_per_unit": px_per_unit,
+        "top": top,
+        "offsets": offsets,
+    }
+
+
+def pca_insights(pca, layout=None):
+    """Short observations about the PCA (appended to the relationships insights)."""
+    if pca is None:
+        return ["**PCA:** at least five countries with all four indicators are needed."]
+    keys, ratio, dist, Z = pca["keys"], pca["ratio"], pca["dist"], pca["Z"]
+    names = pca["countries"]["name"].tolist()
+
+    bullets = [
+        f"**PCA of countries** (n = {len(names)}; survey years averaged per country, indicators "
+        f"standardised): PC1 explains {ratio[0] * 100:.0f}% and PC2 {ratio[1] * 100:.0f}% of the "
+        f"variance ({(ratio[0] + ratio[1]) * 100:.0f}% together; the closer to 100%, the more "
+        "faithful the two-dimensional map)."
+    ]
+    bullets.append(
+        f"**PC1** {describe_component(pca['loadings'][:, 0], keys)}. "
+        f"**PC2** {describe_component(pca['loadings'][:, 1], keys)}."
+    )
+    far = ", ".join(
+        f"{md_escape(names[i])} ({dist[i]:.1f})" for i in np.argsort(dist)[::-1][:3]
+    )
+    bullets.append(
+        f"**Most atypical countries** (distance from the average country, standardised units): {far}."
+    )
+    gaps = np.sqrt(((Z[:, None, :] - Z[None, :, :]) ** 2).sum(axis=2))
+    np.fill_diagonal(gaps, np.inf)
+    i, j = np.unravel_index(np.argmin(gaps), gaps.shape)
+    bullets.append(
+        f"**Most similar pair:** {md_escape(names[i])} and {md_escape(names[j])} "
+        f"(distance {gaps[i, j]:.2f})."
+    )
+    if layout is not None and layout["moved"] > 0:
+        span = float(np.ptp(pca["scores"][:, 0]))
+        bullets.append(
+            f"**Display:** {layout['moved']} of {len(names)} points were nudged apart (by at most "
+            f"{layout['max_shift']:.2f} PC units, {layout['max_shift'] / span * 100:.1f}% of the PC1 "
+            "range) so that none is hidden behind another; the checkbox above the map shows the "
+            "exact positions, and hovering always gives the exact scores."
+        )
+    return bullets
+
+
+def build_pca_figure(pca, layout):
+    """PCA map of the countries (PC1 vs PC2) with the indicators as coloured arrows (biplot)."""
+    keys = pca["keys"]
+    short = {k: INDICATORS[k]["short"] for k in keys}
+    countries, loadings, dist = pca["countries"], pca["loadings"], pca["dist"]
+    ratio = pca["ratio"]
+    names = countries["name"].to_numpy()
+    true, spread, tips = layout["true"], layout["spread"], layout["tips"]
+
+    # exact values for the hover (the plotted position of a point may be nudged)
+    hover = pd.DataFrame(
+        {
+            "name": names,
+            "years": countries["years"].to_numpy(),
+            **{k: countries[k].round(1).to_numpy() for k in keys},
+            "dist": dist.round(2),
+            "pc1": true[:, 0].round(2),
+            "pc2": true[:, 1].round(2),
+        }
+    ).to_numpy()
+    hovertemplate = (
+        "<b>%{customdata[0]}</b><br>PC1 = %{customdata[7]:.2f}, PC2 = %{customdata[8]:.2f}<br>"
+        + "<br>".join(
+            f"{short[k]}: %{{customdata[{i + 2}]:.1f}}%" for i, k in enumerate(keys)
+        )
+        + "<br>Distance from the average country: %{customdata[6]:.2f}"
+        "<br>Survey years averaged: %{customdata[1]}<extra></extra>"
+    )
+
+    def points(coords, visible):
+        return go.Scatter(
+            x=coords[:, 0],
+            y=coords[:, 1],
+            mode="markers",
+            marker={
+                "size": 11,
+                "opacity": 0.9,
+                "color": dist,
+                "coloraxis": "coloraxis",
+                "line": {"width": 0.8, "color": "#5E7381"},
+            },
+            customdata=hover,
+            hovertemplate=hovertemplate,
+            showlegend=False,
+            visible=visible,
+        )
+
+    fig = go.Figure()
+    fig.add_trace(points(spread, True))    # trace 0: positions nudged apart (default)
+    fig.add_trace(points(true, False))     # trace 1: exact positions (checkbox)
+    fig.add_trace(                          # trace 2: arrow tips (hover = loadings)
+        go.Scatter(
+            x=tips[:, 0],
+            y=tips[:, 1],
+            mode="markers",
+            marker={"size": 7, "color": [ARROW_COLORS[k] for k in keys]},
+            text=[
+                f"<b>{short[k]}</b><br>loading on PC1: {loadings[i, 0]:+.2f}"
+                f"<br>loading on PC2: {loadings[i, 1]:+.2f}"
+                for i, k in enumerate(keys)
+            ],
+            hovertemplate="%{text}<extra></extra>",
+            showlegend=False,
+        )
+    )
+
+    # annotations, in this order (indices are used by the checkbox)
+    n_ann = 0
+    for k, (tx, ty) in zip(keys, tips):                       # arrows
+        fig.add_annotation(
+            x=tx, y=ty, ax=0, ay=0,
+            xref="x", yref="y", axref="x", ayref="y",
+            text="", showarrow=True,
+            arrowhead=3, arrowsize=1.2, arrowwidth=2.4, arrowcolor=ARROW_COLORS[k],
+        )
+        n_ann += 1
+    for j, (k, (tx, ty)) in enumerate(zip(keys, tips)):       # arrow labels (leader line)
+        dx, dy = layout["offsets"][j]
+        fig.add_annotation(
+            x=tx, y=ty, ax=dx, ay=dy, xref="x", yref="y", axref="pixel", ayref="pixel",
+            text=f"<b>{short[k]}</b>", showarrow=True,
+            arrowhead=0, arrowwidth=1, arrowcolor=ARROW_COLORS[k], standoff=1,
+            xanchor="center", yanchor="middle",
+            font={"size": 13, "color": ARROW_COLORS[k]},
+            bgcolor="rgba(255, 255, 255, 0.9)", bordercolor=ARROW_COLORS[k],
+            borderwidth=0.8, borderpad=2,
+        )
+        n_ann += 1
+    label_index = {}
+    for n, i in enumerate(layout["top"]):                      # country labels (leader line)
+        dx, dy = layout["offsets"][len(keys) + n]
+        fig.add_annotation(
+            x=spread[i, 0], y=spread[i, 1], ax=dx, ay=dy,
+            xref="x", yref="y", axref="pixel", ayref="pixel",
+            text=names[i], showarrow=True,
+            arrowhead=0, arrowwidth=0.8, arrowcolor="#7C8E9A", standoff=7,
+            xanchor="center", yanchor="middle",
+            font={"size": 12, "color": INK},
+            bgcolor="rgba(255, 255, 255, 0.88)", borderpad=1,
+        )
+        label_index[int(i)] = n_ann
+        n_ann += 1
+
+    style_figure(fig, height=600, margins={"l": 100, "r": 150, "t": 30, "b": 100})
+    fig.update_layout(
+        showlegend=False,
+        coloraxis={
+            "colorscale": DISTANCE_SCALE,
+            "cmin": 0,
+            "colorbar": {**colorbar_spec(x=1.02, length=0.7), "tickformat": ".1f"},
+        },
+    )
+    zero_line = {"zeroline": True, "zerolinecolor": "#B8C4CC", "zerolinewidth": 1.2}
+    fig.update_xaxes(range=layout["x_range"], automargin=False, **zero_line)
+    # equal scales on both axes: distances on the map stay faithful
+    fig.update_yaxes(
+        range=layout["y_range"], automargin=False, scaleanchor="x", scaleratio=1, **zero_line
+    )
+    add_axis_labels(
+        fig,
+        f"PC1 ({ratio[0] * 100:.1f}% of the variance)",
+        f"PC2 ({ratio[1] * 100:.1f}% of the variance)",
+    )
+    add_colorbar_title(fig, "Distance from<br>average country", x=1.02, length=0.7)
+
+    # checkbox: nudged <-> exact positions (points and the anchors of their labels)
+    if layout["moved"] > 0:
+        def state(coords, visible):
+            moves = {}
+            for i, a in label_index.items():
+                moves[f"annotations[{a}].x"] = float(coords[i, 0])
+                moves[f"annotations[{a}].y"] = float(coords[i, 1])
+            return [{"visible": visible}, moves]
+
+        fig.update_layout(
+            meta={
+                "toggle": {
+                    "label": "Spread overlapping points (display only: hover always shows the exact scores)",
+                    "checked": True,
+                    "on": state(spread, [True, False, True]),
+                    "off": state(true, [False, True, True]),
+                }
+            }
+        )
+    return fig
+
+
+# --- Insights: computed from the data every time the dashboard is rendered ----------
+SOURCE_MD = (
+    "**Data source:** Gapminder Foundation, 2024 \u2014 "
+    "[gapminder.org/data](https://www.gapminder.org/data/)."
+)
+
+def md_escape(text):
+    """Escape Markdown characters (country names come from the data files)."""
+    out = str(text)
+    for ch in ("\\", "`", "*", "_", "[", "]", "<", ">", "$", "#"):
+        out = out.replace(ch, "\\" + ch)
+    return out
+
+
+def signed(value, decimals=1):
+    """+3.2 or -3.2 (with a true minus sign)."""
+    return f"{value:+.{decimals}f}".replace("-", "\u2212")
+
+
+def strength_word(r):
+    size = abs(r)
+    if size >= 0.7:
+        return "strong"
+    if size >= 0.4:
+        return "moderate"
+    if size >= 0.2:
+        return "weak"
+    return "negligible"
+
+
+def indicator_insights(frame):
+    """Short observations for ONE indicator (never hard-coded: they follow the data)."""
+    if frame.empty:
+        return ["No valid observations are available for this indicator."]
+
+    names = frame.drop_duplicates("geo").set_index("geo")["name"]
+
+    def label(geo):
+        return md_escape(names[geo])
+
+    first, last = int(frame["year"].min()), int(frame["year"].max())
+    latest = (
+        frame[frame["year"] == last].set_index("geo")["share"].sort_values(ascending=False)
+    )
+    coverage = frame.groupby("year")["geo"].nunique()
+    bullets = []
+
+    # 1) level, 95 % CI and spread in the latest survey year
+    mean, low, high = mean_ci(latest.to_numpy())
+    text = (
+        f"**{last}:** the unweighted mean across {len(latest)} "
+        f"{'country' if len(latest) == 1 else 'countries'} is {mean:.1f}%"
+    )
+    if np.isfinite(low):
+        text += f" (95% CI {low:.1f}\u2013{high:.1f}%)"
+    if len(latest) > 1:
+        text += (
+            f", with country values spanning {latest.iloc[-1]:.1f}%\u2013{latest.iloc[0]:.1f}% "
+            f"(a {latest.iloc[0] - latest.iloc[-1]:.0f}-point gap)"
+        )
+    bullets.append(text + ".")
+
+    # 2) highest and lowest countries in the latest survey year
+    k = min(3, len(latest) // 2)
+    if k >= 1:
+        top = ", ".join(f"{label(g)} ({v:.1f}%)" for g, v in latest.head(k).items())
+        bottom = ", ".join(
+            f"{label(g)} ({v:.1f}%)" for g, v in latest.tail(k).iloc[::-1].items()
+        )
+        bullets.append(f"**Highest in {last}:** {top}. **Lowest:** {bottom}.")
+
+    # 3) like-for-like change between the first and the latest survey year
+    if first != last:
+        earlier = frame[frame["year"] == first].set_index("geo")["share"]
+        common = earlier.index.intersection(latest.index)
+        if len(common) >= 5:
+            change = (latest[common] - earlier[common]).sort_values()
+            text = (
+                f"**{first} \u2192 {last}** ({len(common)} countries with data in both "
+                f"years): mean {earlier[common].mean():.1f}% \u2192 "
+                f"{latest[common].mean():.1f}% ({signed(change.mean())} points)."
+            )
+            if change.iloc[-1] > 0:
+                text += f" Largest rise: {label(change.index[-1])} ({signed(change.iloc[-1])})."
+            if change.iloc[0] < 0:
+                text += f" Largest fall: {label(change.index[0])} ({signed(change.iloc[0])})."
+        else:
+            text = (
+                f"Too few countries have data in both {first} and {last} "
+                "for a like-for-like comparison."
+            )
+        if coverage.nunique() > 1:
+            text += (
+                f" Coverage varies from {coverage.min()} to {coverage.max()} "
+                "countries per survey year."
+            )
+        bullets.append(text)
+    return bullets
+
+
+def relationship_insights(comparison):
+    """Short observations about the pairwise correlations (page 5)."""
+    keys = list(INDICATORS)
+    short = {k: INDICATORS[k]["short"] for k in keys}
+    if len(comparison) < 3:
+        return ["At least three country-years with all four indicators are needed."]
+
+    corr = comparison[keys].corr(method="pearson")
+    pairs = sorted(
+        (float(corr.loc[a, b]), a, b)
+        for a, b in combinations(keys, 2)
+        if np.isfinite(corr.loc[a, b])
+    )
+    y0, y1 = int(comparison["year"].min()), int(comparison["year"].max())
+    bullets = [
+        f"**Coverage:** {len(comparison):,} country-year observations "
+        f"({comparison['geo'].nunique()} countries, {y0}\u2013{y1}) have all four indicators."
+    ]
+    if pairs:
+        r_low, c, d = pairs[0]
+        r_high, a, b = pairs[-1]
+        bullets.append(
+            f"**Strongest link:** {short[a]} and {short[b]} "
+            f"(r = {r_high:.2f}, {strength_word(r_high)}). "
+            f"**Weakest:** {short[c]} and {short[d]} "
+            f"(r = {r_low:.2f}, {strength_word(r_low)})."
+        )
+        positive = sum(1 for r, _, _ in pairs if r > 0)
+        if positive == len(pairs):
+            bullets.append(
+                f"All {len(pairs)} pairs are positively correlated: country-years with a higher "
+                "share on one indicator tend to have higher shares on the others."
+            )
+        elif positive == 0:
+            bullets.append(f"All {len(pairs)} pairs are negatively correlated.")
+        else:
+            bullets.append(
+                f"{positive} of {len(pairs)} pairs are positively correlated and "
+                f"{len(pairs) - positive} negatively."
+            )
+    return bullets
+
+
+def build_note(title, bullets):
+    """Markdown for the "Key insights" tab: insights first, data source underneath."""
+    items = "\n".join(f"- {b}" for b in bullets)
+    return (
+        "::: {.insights-note}\n\n"
+        f"::: {{.lead-in}}\n{title}\n:::\n\n"
+        f"{items}\n\n"
+        f"::: {{.source-line}}\n{SOURCE_MD}\n:::\n\n"
+        ":::\n"
+    )
+
+
+# --- Pages 1-4: one table, one map, one trend per indicator ------------------------
+def build_indicator_views(indicator_data):
+    """Return {'table', 'map', 'trend'} for ONE indicator."""
+    table = (
+        indicator_data[["name", "geo", "year", "share"]]
+        .sort_values(["year", "name"], ascending=[False, True])
+        .rename(
+            columns={
+                "name": "Country",
+                "geo": "Country code",
+                "year": "Survey year",
+                "share": "Share (%)",
+            }
+        )
+        .reset_index(drop=True)
+    )
+    table["Share (%)"] = table["Share (%)"].round(1)
+
+    years = sorted(indicator_data["year"].unique())
+
+    # ---- Annual trend: mean + 95 % confidence band -------------------------------
+    rows = []
+    for year, group in indicator_data.groupby("year"):
+        mean, low, high = mean_ci(group["share"])
+        rows.append(
+            {
+                "year": int(year),
+                "mean_share": mean,
+                "ci_low": low,
+                "ci_high": high,
+                "countries": len(group),
+            }
+        )
+    trend_data = pd.DataFrame(rows).sort_values("year").reset_index(drop=True)
+
+    if trend_data.empty:
+        trend = empty_figure("No valid country-year observations are available.")
+    else:
+        band = trend_data.dropna(subset=["ci_low", "ci_high"])
+        trend = go.Figure()
+        if len(band) >= 2:
+            # shaded polygon: upper bound left->right, lower bound right->left
+            trend.add_trace(
+                go.Scatter(
+                    x=band["year"].tolist() + band["year"].tolist()[::-1],
+                    y=band["ci_high"].tolist() + band["ci_low"].tolist()[::-1],
+                    mode="lines",
+                    fill="toself",
+                    fillcolor="rgba(23, 107, 135, 0.18)",
+                    line={"width": 0},
+                    hoverinfo="skip",
+                    name="95% confidence interval",
+                    showlegend=True,
+                )
+            )
+        # with fewer than two intervals a band cannot be drawn: use error bars instead
+        error_y = None
+        if len(band) < 2:
+            error_y = {
+                "type": "data",
+                "symmetric": False,
+                "array": (trend_data["ci_high"] - trend_data["mean_share"]).fillna(0).tolist(),
+                "arrayminus": (trend_data["mean_share"] - trend_data["ci_low"]).fillna(0).tolist(),
+                "color": BLUE,
+                "thickness": 2,
+                "width": 8,
+            }
+        trend.add_trace(
+            go.Scatter(
+                x=trend_data["year"],
+                y=trend_data["mean_share"],
+                mode="lines+markers",  # no "text": it adds an overlapping "Aa" to the legend symbol
+                name="Mean across countries",
+                line={"width": 3.2, "color": BLUE},
+                marker={"size": 9, "color": BLUE, "line": {"width": 1.5, "color": "white"}},
+                error_y=error_y,
+                customdata=trend_data[["countries", "ci_low", "ci_high"]].to_numpy(),
+                hovertemplate=(
+                    "Survey year: %{x}<br>Mean share: %{y:.1f}%<br>"
+                    "95% CI: %{customdata[1]:.1f}\u2013%{customdata[2]:.1f}%<br>"
+                    "Countries reporting: %{customdata[0]}<extra></extra>"
+                ),
+                showlegend=True,
+            )
+        )
+        style_figure(trend, height=450, margins={"t": 60, "b": 70})
+        trend.update_layout(
+            legend={
+                "orientation": "h",
+                "x": 0.0,
+                "xanchor": "left",
+                "y": 1.03,
+                "yanchor": "bottom",
+                "font": {"size": 14},
+                # fixed slot per entry: entries can never overlap, whatever the text width
+                "entrywidthmode": "pixels",
+                "entrywidth": 250,
+                "itemsizing": "constant",
+                "tracegroupgap": 10,
+            }
+        )
+        trend.update_xaxes(
+            title="Survey year",
+            tickmode="array",
+            tickvals=years,
+            tickformat="d",
+        )
+        trend.update_yaxes(
+            title="Mean share across countries (%)",
+            range=padded_range(
+                pd.concat(
+                    [trend_data["mean_share"], trend_data["ci_low"], trend_data["ci_high"]]
+                ).dropna(),
+                pad=3,
+            ),
+        )
+
+    # ---- Animated world map (common 0-100 % scale across all indicators) ---------
+    if indicator_data.empty:
+        country_map = empty_figure("No valid country-year observations are available.", height=600)
+    else:
+        animate = len(years) > 1
+        extra = {"animation_frame": "year", "animation_group": "geo"} if animate else {}
+        country_map = px.choropleth(
+            indicator_data,
+            locations="geo",
+            locationmode="ISO-3",
+            color="share",
+            hover_name="name",
+            hover_data={"geo": True, "year": True, "share": ":.1f"},
+            color_continuous_scale=MAP_SCALE,
+            range_color=(0, 100),
+            labels={"share": "Share (%)", "year": "Survey year", "geo": "Country code"},
+            **extra,
+        )
+        style_figure(
+            country_map,
+            height=625 if animate else 520,
+            margins={"l": 0, "r": 95, "t": 10, "b": 145 if animate else 20},
+        )
+        # Plotly Express adds its own colourbar title ("Share (%)") that overlaps the bar:
+        # blank it. The legend title is drawn once, by add_colorbar_title below.
+        country_map.update_layout(
+            coloraxis_colorbar={**colorbar_spec(x=1.0, length=0.7), "title": {"text": ""}}
+        )
+        add_colorbar_title(country_map, "Share (%)", x=1.0, length=0.7)
+        country_map.update_geos(
+            projection_type="natural earth",
+            lataxis_range=[-58, 85],  # crop Antarctica: larger, more readable map
+            showframe=False,
+            showcoastlines=True,
+            coastlinecolor="#C7D2D9",
+            showcountries=True,
+            countrycolor="white",
+            showland=True,
+            landcolor=NO_DATA,  # grey = no data for that survey year
+            bgcolor="white",
+        )
+        country_map.update_layout(showlegend=False)
+        if animate:
+            # Year slider: label well above the bar, bar and Play/Pause pushed down
+            country_map.layout.sliders[0].update(
+                x=0.12,
+                len=0.84,
+                xanchor="left",
+                y=0,
+                yanchor="top",
+                pad={"t": 40, "b": 10, "l": 0, "r": 0},
+                currentvalue={
+                    "visible": True,
+                    "prefix": "Survey year: ",
+                    "xanchor": "left",
+                    "offset": 30,  # free space between the label and the bar
+                    "font": {"size": 16, "color": INK},
+                },
+                font={"size": 13, "color": INK},
+            )
+            country_map.layout.updatemenus[0].update(
+                x=0.11,
+                xanchor="right",
+                y=0,
+                yanchor="top",
+                pad={"t": 78, "r": 10},
+                font={"size": 13},
+            )
+
+    return {"table": table, "map": country_map, "trend": trend}
+
+
+# --- Page 5: relationships (each pair of indicators appears exactly once) -----------
+def build_relationship_dataset(datasets):
+    """Inner-join the four indicators on country + survey year."""
+    keys = list(datasets)
+    comparison = datasets[keys[0]][["geo", "name", "year", "share"]].rename(
+        columns={"share": keys[0]}
+    )
+    for key in keys[1:]:
+        values = datasets[key][["geo", "year", "share"]].rename(columns={"share": key})
+        comparison = comparison.merge(
+            values, on=["geo", "year"], how="inner", validate="one_to_one"
+        )
+    return comparison.dropna(subset=keys).reset_index(drop=True)
+
+
+def build_relationship_table(comparison):
+    """Table with the four indicators side by side."""
+    keys = list(INDICATORS)
+    table = (
+        comparison[["name", "geo", "year", *keys]]
+        .sort_values(["year", "name"], ascending=[False, True])
+        .rename(
+            columns={
+                "name": "Country",
+                "geo": "Country code",
+                "year": "Survey year",
+                "belief": "Religion compatibility (%)",
+                "effective": "Perceived effectiveness (%)",
+                "important": "Importance for children (%)",
+                "safe": "Perceived safety (%)",
+            }
+        )
+        .reset_index(drop=True)
+    )
+    value_columns = table.columns[3:]
+    table[value_columns] = table[value_columns].round(1)
+    return table
+
+
+def wrap_label(text):
+    """Break a label over two lines so heatmap tick labels never overlap."""
+    words = text.split(" ")
+    if len(words) < 2:
+        return text
+    return " ".join(words[:1]) + "<br>" + " ".join(words[1:])
+
+
+def build_correlation_heatmap(comparison):
+    """Lower-triangle Pearson heatmap: 6 unique pairs, no diagonal, no mirror image."""
+    keys = list(INDICATORS)
+    labels = [wrap_label(INDICATORS[k]["short"]) for k in keys]
+    corr = comparison[keys].corr(method="pearson").to_numpy(dtype=float)
+
+    # Drop the first row / last column (diagonal + upper half are redundant)
+    z = corr[1:, :-1].copy()
+    z[~np.tril(np.ones_like(z, dtype=bool))] = np.nan
+    x_labels, y_labels = labels[:-1], labels[1:]
+
+    fig = go.Figure(
+        go.Heatmap(
+            z=z,
+            x=x_labels,
+            y=y_labels,
+            zmin=-1,
+            zmax=1,
+            colorscale=DIVERGING,
+            xgap=3,
+            ygap=3,
+            hoverongaps=False,
+            hovertemplate="%{y} × %{x}<br>Pearson r = %{z:.2f}<extra></extra>",
+            colorbar=colorbar_spec(x=0.82, length=0.75),
+        )
+    )
+    for i, row in enumerate(z):
+        for j, value in enumerate(row):
+            if np.isfinite(value):
+                fig.add_annotation(
+                    x=x_labels[j],
+                    y=y_labels[i],
+                    xref="x",
+                    yref="y",
+                    text=f"<b>{value:.2f}</b>",
+                    showarrow=False,
+                    font={"size": 18, "color": "white" if abs(value) >= 0.6 else INK},
+                )
+
+    style_figure(fig, height=520, margins={"l": 20, "r": 20, "t": 30, "b": 88})
+    fig.update_xaxes(
+        showgrid=False, showline=False, ticks="", tickfont={"size": 14}, domain=[0.14, 0.80]
+    )
+    fig.update_yaxes(
+        showgrid=False, showline=False, ticks="", tickfont={"size": 14}, autorange="reversed"
+    )
+    add_colorbar_title(fig, "Pearson r", x=0.82, length=0.75)
+    fig.add_annotation(
+        text=f"n = {len(comparison):,} country-year observations with all four indicators",
+        xref="paper",
+        yref="paper",
+        x=0.47,
+        y=-0.12,
+        xanchor="center",
+        yanchor="top",
+        showarrow=False,
+        font={"size": 13, "color": "#647987"},
+    )
+    return fig
+
+
+def build_pair_explorer(comparison):
+    """ONE scatterplot; a dropdown switches between the 6 unique pairs of indicators."""
+    keys = list(INDICATORS)
+    short = {k: INDICATORS[k]["short"] for k in keys}
+    pairs = list(combinations(keys, 2))
+    n_obs = len(comparison)
+    years = sorted(comparison["year"].unique())
+    cmin, cmax = (years[0], years[-1]) if years[0] != years[-1] else (years[0] - 1, years[0] + 1)
+
+    # Per-pair statistics (r, OLS line, axis ranges)
+    stats = []
+    for x_key, y_key in pairs:
+        x, y = comparison[x_key].to_numpy(float), comparison[y_key].to_numpy(float)
+        r = float(np.corrcoef(x, y)[0, 1]) if np.ptp(x) > 0 and np.ptp(y) > 0 else np.nan
+        if np.ptp(x) > 0:
+            slope, intercept = np.polyfit(x, y, 1)
+            line_x = np.array([x.min(), x.max()])
+            line_y = slope * line_x + intercept
+        else:
+            line_x = line_y = np.array([])
+        stats.append(
+            {
+                "r": r,
+                "line_x": line_x,
+                "line_y": line_y,
+                "x_range": padded_range(x),
+                "y_range": padded_range(y),
+            }
+        )
+
+    abs_r = np.array([abs(s["r"]) if np.isfinite(s["r"]) else -1 for s in stats])
+    default = int(abs_r.argmax())  # open on the strongest association
+
+    def stats_text(i):
+        r = stats[i]["r"]
+        r_text = f"{r:.2f}" if np.isfinite(r) else "n/a"
+        return f"Pearson r = {r_text}   ·   n = {n_obs:,}"
+
+    fig = go.Figure()
+    hover_source = comparison[["name", "year"]].to_numpy()
+    for i, (x_key, y_key) in enumerate(pairs):
+        fig.add_trace(
+            go.Scatter(
+                x=comparison[x_key],
+                y=comparison[y_key],
+                mode="markers",
+                marker={
+                    "size": 10,
+                    "opacity": 0.8,
+                    "color": comparison["year"],
+                    "coloraxis": "coloraxis",
+                    "line": {"width": 0.7, "color": "white"},
+                },
+                customdata=hover_source,
+                hovertemplate=(
+                    "<b>%{customdata[0]}</b> (%{customdata[1]})<br>"
+                    f"{short[x_key]}: " "%{x:.1f}%<br>"
+                    f"{short[y_key]}: " "%{y:.1f}%<extra></extra>"
+                ),
+                showlegend=False,
+                visible=(i == default),
+            )
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=stats[i]["line_x"],
+                y=stats[i]["line_y"],
+                mode="lines",
+                name="Linear fit",
+                line={"color": ACCENT, "width": 2.8, "dash": "dash"},
+                hoverinfo="skip",
+                showlegend=True,
+                visible=(i == default),
+            )
+        )
+
+    # What each choice does: [restyle, relayout]. Annotation order (see below):
+    # [0] r / n label, [1] x-axis label, [2] y-axis label, [3] colourbar title.
+    # The axis labels are annotations (fixed position), not Plotly axis titles, so they
+    # can never be pushed out of view by Plotly's automatic margins.
+    labels = [f"{short[y_key]} vs {short[x_key]}" for x_key, y_key in pairs]
+    choice_args = []
+    for i, (x_key, y_key) in enumerate(pairs):
+        visible = [False] * (2 * len(pairs))
+        visible[2 * i] = visible[2 * i + 1] = True
+        choice_args.append(
+            [
+                {"visible": visible},
+                {
+                    "xaxis.range": stats[i]["x_range"],
+                    "yaxis.range": stats[i]["y_range"],
+                    "annotations[0].text": stats_text(i),
+                    "annotations[1].text": f"{short[x_key]} (%)",
+                    "annotations[2].text": f"{short[y_key]} (%)",
+                },
+            ]
+        )
+
+    # Built-in Plotly dropdown = fallback. The page script replaces it by a native HTML
+    # <select> (always sized to its text by the browser) as soon as the chart is drawn.
+    buttons = [
+        {"label": "\u00a0\u00a0" + labels[i] + "\u00a0" * 6, "method": "update", "args": choice_args[i]}
+        for i in range(len(pairs))
+    ]
+
+    x0, y0 = pairs[default]
+    # fixed margins (no automargin): the axis-label annotations below rely on them
+    style_figure(fig, height=590, margins={"l": 100, "r": 115, "t": 90, "b": 100})
+    fig.update_layout(
+        xaxis={"range": stats[default]["x_range"], "automargin": False},
+        yaxis={"range": stats[default]["y_range"], "automargin": False},
+        coloraxis={
+            "colorscale": "Viridis",
+            "cmin": cmin,
+            "cmax": cmax,
+            "colorbar": {
+                **colorbar_spec(x=1.02, length=0.75),
+                "tickmode": "array",
+                "tickvals": years,
+                "tickformat": "d",
+            },
+        },
+        legend={
+            "orientation": "h",
+            "x": 1.0,
+            "xanchor": "right",
+            "y": 1.0,
+            "yanchor": "bottom",
+            "font": {"size": 13},
+        },
+        updatemenus=[
+            {
+                "type": "dropdown",
+                "direction": "down",
+                "buttons": buttons,
+                "active": default,
+                "x": 0.0,
+                "xanchor": "left",
+                "y": 1.09,
+                "yanchor": "bottom",
+                "showactive": True,
+                "bgcolor": "white",
+                "bordercolor": AXIS_LINE,
+                "borderwidth": 1,
+                "pad": {"l": 0, "r": 0, "t": 0, "b": 0},
+                "font": {"size": 14, "family": PLOT_FONT},
+            }
+        ],
+    )
+    # annotations[0]: r / n label
+    fig.add_annotation(
+        text=stats_text(default),
+        xref="paper",
+        yref="paper",
+        x=0.0,
+        y=1.0,
+        xanchor="left",
+        yanchor="bottom",
+        showarrow=False,
+        font={"size": 14, "color": INK},
+    )
+    # annotations[1]: x-axis label, centred under the plot
+    fig.add_annotation(
+        text=f"{short[x0]} (%)",
+        xref="paper",
+        yref="paper",
+        x=0.5,
+        y=0.0,
+        xanchor="center",
+        yanchor="top",
+        yshift=-48,
+        showarrow=False,
+        font={"size": 15, "color": INK},
+    )
+    # annotations[2]: y-axis label, rotated, left of the tick labels
+    fig.add_annotation(
+        text=f"{short[y0]} (%)",
+        xref="paper",
+        yref="paper",
+        x=0.0,
+        y=0.5,
+        xanchor="center",
+        yanchor="middle",
+        xshift=-70,
+        textangle=-90,
+        showarrow=False,
+        font={"size": 15, "color": INK},
+    )
+    # annotations[3]: colourbar title (must stay AFTER the three above)
+    add_colorbar_title(fig, "Survey year", x=1.02, length=0.75)
+
+    # data used by the page script to build the native <select> menu
+    fig.update_layout(meta={"explorer": {"labels": labels, "args": choice_args, "active": default}})
+    return fig
+```
+
+```{python}
+#| include: false
+# -----------------------------------------------------------------------------
+# Build every table and figure once. The four indicators stay separate on
+# pages 1-4; they are only joined for page 5.
+# -----------------------------------------------------------------------------
+data = {key: load_indicator_file(meta["file"]) for key, meta in INDICATORS.items()}
+views = {key: build_indicator_views(data[key]) for key in INDICATORS}
+
+comparison = build_relationship_dataset(data)
+comparison_table = build_relationship_table(comparison)
+
+if len(comparison) < 3:
+    message = "At least three country-years with all four indicators are needed."
+    correlation_heatmap = empty_figure(message, height=520)
+    pair_explorer = empty_figure(message, height=520)
+else:
+    correlation_heatmap = build_correlation_heatmap(comparison)
+    pair_explorer = build_pair_explorer(comparison)
+
+pca = build_pca(comparison)
+pca_view = pca_layout(pca) if pca is not None else None
+pca_figure = (
+    build_pca_figure(pca, pca_view)
+    if pca is not None
+    else empty_figure("At least five countries with all four indicators are needed.", height=520)
+)
+
+# Bottom-of-page notes: insights (computed from the data) + data source
+notes = {
+    key: build_note(
+        f"Key insights \u2014 {meta['label']}",
+        indicator_insights(data[key]),
+    )
+    for key, meta in INDICATORS.items()
+}
+notes["relationships"] = build_note(
+    "Key insights \u2014 relationships between indicators",
+    relationship_insights(comparison) + pca_insights(pca, pca_view),
+)
+```
+
+# Religious beliefs
+
+## Column {.tabset}
+
+### World map
+
+```{python}
+views["belief"]["map"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this map:** the darker the blue, the higher the share (%). **Grey areas have no data** for the selected survey year. Use the slider or the Play button to change the survey year; hover a country to see its value.
+:::
+
+### Trend over time
+
+```{python}
+views["belief"]["trend"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this chart:** the line is the unweighted mean of the country values for each survey year; the shaded band is its 95% confidence interval (t distribution, across the countries reporting that year). Click a legend entry to show or hide it; hover for the exact values and the number of countries reporting.
+:::
+
+### Data table
+
+```{python}
+render_interactive_table(views["belief"]["table"], scroll_y="440px")
+```
+
+::: {.fig-note}
+Click a column heading to sort; use the search box to filter by country, country code, survey year or value. *Share (%)* is the value of this indicator for that country and survey year.
+:::
+
+### Key insights
+
+```{python}
+Markdown(notes["belief"])
+```
+
+# Perceived effectiveness
+
+## Column {.tabset}
+
+### World map
+
+```{python}
+views["effective"]["map"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this map:** the darker the blue, the higher the share (%). **Grey areas have no data** for the selected survey year. Use the slider or the Play button to change the survey year; hover a country to see its value.
+:::
+
+### Trend over time
+
+```{python}
+views["effective"]["trend"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this chart:** the line is the unweighted mean of the country values for each survey year; the shaded band is its 95% confidence interval (t distribution, across the countries reporting that year). Click a legend entry to show or hide it; hover for the exact values and the number of countries reporting.
+:::
+
+### Data table
+
+```{python}
+render_interactive_table(views["effective"]["table"], scroll_y="440px")
+```
+
+::: {.fig-note}
+Click a column heading to sort; use the search box to filter by country, country code, survey year or value. *Share (%)* is the value of this indicator for that country and survey year.
+:::
+
+### Key insights
+
+```{python}
+Markdown(notes["effective"])
+```
+
+# Importance for children
+
+## Column {.tabset}
+
+### World map
+
+```{python}
+views["important"]["map"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this map:** the darker the blue, the higher the share (%). **Grey areas have no data** for the selected survey year. Use the slider or the Play button to change the survey year; hover a country to see its value.
+:::
+
+### Trend over time
+
+```{python}
+views["important"]["trend"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this chart:** the line is the unweighted mean of the country values for each survey year; the shaded band is its 95% confidence interval (t distribution, across the countries reporting that year). Click a legend entry to show or hide it; hover for the exact values and the number of countries reporting.
+:::
+
+### Data table
+
+```{python}
+render_interactive_table(views["important"]["table"], scroll_y="440px")
+```
+
+::: {.fig-note}
+Click a column heading to sort; use the search box to filter by country, country code, survey year or value. *Share (%)* is the value of this indicator for that country and survey year.
+:::
+
+### Key insights
+
+```{python}
+Markdown(notes["important"])
+```
+
+# Perceived safety
+
+## Column {.tabset}
+
+### World map
+
+```{python}
+views["safe"]["map"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this map:** the darker the blue, the higher the share (%). **Grey areas have no data** for the selected survey year. Use the slider or the Play button to change the survey year; hover a country to see its value.
+:::
+
+### Trend over time
+
+```{python}
+views["safe"]["trend"].show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this chart:** the line is the unweighted mean of the country values for each survey year; the shaded band is its 95% confidence interval (t distribution, across the countries reporting that year). Click a legend entry to show or hide it; hover for the exact values and the number of countries reporting.
+:::
+
+### Data table
+
+```{python}
+render_interactive_table(views["safe"]["table"], scroll_y="440px")
+```
+
+::: {.fig-note}
+Click a column heading to sort; use the search box to filter by country, country code, survey year or value. *Share (%)* is the value of this indicator for that country and survey year.
+:::
+
+### Key insights
+
+```{python}
+Markdown(notes["safe"])
+```
+
+# Relationships between indicators
+
+## Column {.tabset}
+
+### Correlation heatmap
+
+```{python}
+correlation_heatmap.show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this chart:** each cell is the Pearson correlation (r) between two indicators, shown once per pair. Blue = positive, red = negative; the darker, the stronger. Correlations are pooled across countries and survey years, so repeated countries are not independent: they describe association, not causation.
+:::
+
+### Scatter plots
+
+```{python}
+pair_explorer.show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this chart:** each point is one country in one survey year, coloured by survey year; the dashed line is the linear fit. Choose the pair of indicators with the menu above the chart. Only country-years with all four indicators are shown.
+:::
+
+### PCA (countries)
+
+```{python}
+pca_figure.show(config=PLOT_CONFIG)
+```
+
+::: {.fig-note}
+**How to read this plot:** a principal component analysis (PCA) of the four standardised indicators. Each point is a country (average of its survey years with all four indicators). Countries close together have similar profiles; countries far apart are dissimilar. Colour = distance from the average country over the four indicators (darker = more atypical); the most atypical countries are named, and hovering any point gives its values. The coloured arrows show the direction in which each indicator increases. Axis labels give the share of the variance each component explains. Points that would overlap are nudged apart for display only: untick the box above the plot to see the exact positions.
+:::
+
+### Data table
+
+```{python}
+render_interactive_table(comparison_table, scroll_y="440px")
+```
+
+::: {.fig-note}
+Only country-years with all four indicators are listed. Click a column heading to sort; use the search box to filter by country, country code, survey year or value.
+:::
+
+### Key insights
+
+```{python}
+Markdown(notes["relationships"])
+```
