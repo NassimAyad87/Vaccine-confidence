@@ -1,2 +1,4 @@
 # Vaccine confidence
-Dashboard showing analyses of the worldwide vaccine confidence survey outputs.
+An interactive dashboard built with Quarto that explores worldwide attitudes and trust toward vaccines, using global survey datasets compiled by the Gapminder Foundation between 2015 and 2024.
+
+Data source: Gapminder Foundation, 2024 — gapminder.org/data.
